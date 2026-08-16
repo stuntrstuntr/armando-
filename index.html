@@ -349,16 +349,14 @@ header.hide{transform:translateY(-102%);}
   position:relative;z-index:4;background:var(--accent);color:var(--on-accent);
   border-block:1px solid var(--accent-2);overflow:hidden;padding:13px 0;
 }
-.marquee-track{display:flex;width:max-content;animation:slide 44s linear infinite;}
-.marquee:hover .marquee-track{animation-play-state:paused;}
+/* Position is driven in JS so the belt reacts to scroll speed and direction. */
+.marquee-track{display:flex;width:max-content;will-change:transform;}
 .marquee-grp{display:flex;flex:none;}
 .marquee span{
   display:inline-flex;align-items:center;gap:14px;padding-inline:26px;
   font-family:var(--f-mono);font-size:.76rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
 }
 .marquee span::before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);flex:none;}
-@keyframes slide{to{transform:translateX(-50%);}}
-@media (prefers-reduced-motion:reduce){.marquee-track{animation:none;}}
 
 /* ---------- SECTION SHELL ---------- */
 .section{position:relative;z-index:4;padding-block:clamp(86px,11vw,168px);}
@@ -640,10 +638,146 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
 .to-top{display:inline-flex;align-items:center;gap:8px;transition:color .3s;}
 .to-top:hover{color:var(--accent);}
 .to-top svg{width:13px;height:13px;}
+
+/* ============================================================
+   MOTION LAYER
+   Everything below is opt-out: the reduced-motion block at the
+   very end of this file neutralises all of it.
+   ============================================================ */
+
+/* ---------- intro curtain ---------- */
+.intro{
+  position:fixed;inset:0;z-index:300;display:none;
+  align-items:center;justify-content:center;
+  background:var(--bg-deep);
+}
+.intro.on{display:flex;}
+.intro-mark{width:96px;height:96px;overflow:visible;}
+.intro-mark path{
+  stroke-dasharray:1;stroke-dashoffset:1;
+  transition:stroke-dashoffset .85s var(--ease-io);
+}
+.intro.draw .intro-mark .m-roof{stroke-dashoffset:0;}
+.intro.draw .intro-mark .m-core{stroke-dashoffset:0;transition-delay:.22s;}
+.intro-bar{
+  position:absolute;left:50%;bottom:clamp(48px,9vh,96px);transform:translateX(-50%);
+  width:min(220px,46vw);height:2px;background:var(--line);overflow:hidden;
+}
+.intro-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width 1.05s var(--ease-io);}
+.intro.draw .intro-bar i{width:100%;}
+.intro-cap{
+  position:absolute;left:50%;bottom:clamp(28px,6vh,64px);transform:translateX(-50%);
+  font-family:var(--f-mono);font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3);
+  opacity:0;transition:opacity .5s var(--ease) .2s;
+}
+.intro.draw .intro-cap{opacity:1;}
+.intro.lift{
+  transform:translateY(-100%);
+  transition:transform .85s var(--ease-io);
+}
+body.intro-lock{overflow:hidden;}
+
+/* ---------- split headings ---------- */
+.split .ln{display:block;overflow:hidden;padding-bottom:.06em;}
+.split .ln>span{
+  display:block;transform:translateY(106%);
+  transition:transform .95s var(--ease);
+  transition-delay:calc(var(--i,0) * 95ms);
+}
+.split.in .ln>span{transform:translateY(0);}
+
+/* ---------- hero scroll-out ---------- */
+.hero-inner{will-change:transform,opacity;}
+
+/* ---------- service cards ---------- */
+.svc{transform:translateY(26px);opacity:0;transition:opacity .8s var(--ease),transform .8s var(--ease),background-color .5s var(--ease);}
+.svc.in{opacity:1;transform:none;}
+.svc-icon [data-len]{stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.1s var(--ease) .18s;}
+.svc.in .svc-icon [data-len]{stroke-dashoffset:0;}
+.svc:hover .svc-icon{transform:translateY(-3px);transition:transform .5s var(--ease);}
+
+/* ---------- project cards ---------- */
+.proj-grid{perspective:1400px;}
+.proj{transform-style:preserve-3d;}
+.proj .vol{
+  opacity:0;transform:translateY(18px);
+  transition:opacity .7s var(--ease),transform .8s var(--ease);
+  transition-delay:calc(var(--vi,0) * 85ms + .12s);
+}
+.proj.in .vol{opacity:1;transform:none;}
+.proj .plot{opacity:0;transition:opacity .6s var(--ease);}
+.proj.in .plot{opacity:1;}
+
+/* ---------- hazard stripes ---------- */
+.hazard{
+  background-size:39.6px 39.6px;
+  animation:hazard 1.6s linear infinite;
+}
+@keyframes hazard{to{background-position:39.6px 0;}}
+
+/* ---------- cursor ring ---------- */
+.cursor{
+  position:fixed;top:0;left:0;z-index:250;width:30px;height:30px;margin:-15px 0 0 -15px;
+  border:1px solid var(--accent);border-radius:50%;pointer-events:none;
+  opacity:0;transform:translate3d(-100px,-100px,0);
+  transition:opacity .35s var(--ease),width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background-color .3s var(--ease);
+}
+.cursor.on{opacity:.55;}
+.cursor.hot{width:52px;height:52px;margin:-26px 0 0 -26px;background:color-mix(in srgb,var(--accent) 14%,transparent);}
+
+/* ---------- process rail pulse ---------- */
+.step.on .step-no{animation:stamp .5s var(--ease);}
+@keyframes stamp{0%{transform:translateX(-50%) scale(.72);}60%{transform:translateX(-50%) scale(1.12);}100%{transform:translateX(-50%) scale(1);}}
+
+/* ---------- credential + info rows ---------- */
+.cred svg,.info-row svg{transition:transform .5s var(--ease);}
+.cred:hover svg,.info-row:hover svg{transform:scale(1.14) rotate(-4deg);}
+.brand-mark{transition:transform .6s var(--ease);}
+.brand:hover .brand-mark{transform:translateY(-2px) rotate(-4deg);}
+.f-col a,.to-top{display:inline-block;}
+.f-col a{transition:color .3s,transform .3s var(--ease);}
+.f-col a:hover{transform:translateX(4px);}
+
+/* ---------- global reduced-motion opt-out ---------- */
+@media (prefers-reduced-motion:reduce){
+  .intro{display:none!important;}
+  .split .ln>span{transform:none!important;transition:none!important;}
+  .svc{opacity:1!important;transform:none!important;}
+  .svc-icon [data-len]{stroke-dashoffset:0!important;}
+  .proj .vol,.proj .plot{opacity:1!important;transform:none!important;}
+  .hazard{animation:none!important;}
+  .cursor{display:none!important;}
+  .step.on .step-no{animation:none!important;}
+  .scroll-cue i::after{animation:none!important;}
+  .proj-status.live i{animation:none!important;}
+}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+
+<div class="intro" id="intro" aria-hidden="true">
+  <svg class="intro-mark" viewBox="0 0 34 34" fill="none">
+    <path class="m-roof" pathLength="1" d="M3 27 L17 4 L31 27" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path class="m-core" pathLength="1" d="M10 27 L17 15.5 L24 27" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <div class="intro-bar"><i></i></div>
+  <div class="intro-cap">Armando Construction</div>
+</div>
+<script>
+/* Shown only when JS runs and motion is welcome, so the page is never
+   trapped behind a curtain that nothing can lift. */
+(function(){
+  try{
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.pageYOffset > 0) return;
+    document.getElementById('intro').classList.add('on');
+    document.body.classList.add('intro-lock');
+  }catch(e){}
+})();
+</script>
+
+<div class="cursor" id="cursor" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 
@@ -744,7 +878,7 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
       <p class="lede rv" style="--d:1">We self&#8211;perform the core scopes and run vetted trade partners on the rest, so a single team owns the job from first permit to final walk &#8212; and one phone number covers all of it.</p>
     </div>
 
-    <div class="svc-grid rv">
+    <div class="svc-grid">
       <article class="svc">
         <span class="svc-no">S/01</span>
         <svg class="svc-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 L13 3M6 3h7v7"/></svg>
@@ -1238,6 +1372,8 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
     lastY = y;
     var max = document.documentElement.scrollHeight - window.innerHeight;
     bar.style.width = (max > 0 ? Math.min(y / max, 1) * 100 : 0) + '%';
+    beltPush(y);
+    parallax(y);
     sweepReveals();
     updateSteps();
     ticking = false;
@@ -1267,6 +1403,30 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
     }
     pending = still;
   }
+
+  /* ---------- split headings into masked lines ---------- */
+  $$('.h2, .cta h2').forEach(function(h){
+    var parts = h.innerHTML.split(/<br\s*\/?>/i);
+    h.innerHTML = parts.map(function(p, i){
+      return '<span class="ln" style="--i:' + i + '"><span>' + p + '</span></span>';
+    }).join('');
+    h.classList.add('split');
+    pending.push(h);
+  });
+
+  /* ---------- service cards: stagger in, draw their icons ---------- */
+  $$('.svc').forEach(function(card, i){
+    card.style.transitionDelay = (i % 3) * 90 + 'ms';
+    $$('.svc-icon > *', card).forEach(function(shape){
+      var len = 0;
+      try { len = shape.getTotalLength(); } catch(e){}
+      if (!len) return;
+      shape.setAttribute('data-len', '1');
+      shape.style.setProperty('--len', len.toFixed(1));
+      shape.style.strokeDasharray = len.toFixed(1);
+    });
+    pending.push(card);
+  });
 
   /* ---------- counters ---------- */
   function countUp(el){
@@ -1304,9 +1464,23 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
   var grp = '<div class="marquee-grp">' + facts.map(function(f){ return '<span>' + f + '</span>'; }).join('') + '</div>';
   $('#marqueeTrack').innerHTML = grp + grp;
 
-  /* ---------- hero intro ---------- */
+  /* ---------- intro curtain, then hero ---------- */
   var hero = $('#hero');
-  requestAnimationFrame(function(){ requestAnimationFrame(function(){ hero.classList.add('lit'); }); });
+  var intro = $('#intro');
+  function litHero(){
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ hero.classList.add('lit'); }); });
+  }
+  if (intro && intro.classList.contains('on')){
+    requestAnimationFrame(function(){ intro.classList.add('draw'); });
+    setTimeout(function(){
+      intro.classList.add('lift');
+      document.body.classList.remove('intro-lock');
+      litHero();
+      setTimeout(function(){ intro.classList.remove('on'); }, 900);
+    }, 1350);
+  } else {
+    litHero();
+  }
 
   /* ---------- hero blueprint canvas ---------- */
   var canvas = $('#heroCanvas'), ctx = canvas.getContext('2d');
@@ -1425,7 +1599,11 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
   var rTimer;
   window.addEventListener('resize', function(){
     clearTimeout(rTimer);
-    rTimer = setTimeout(function(){ drawBlueprint(); layoutTesti(); sweepReveals(); }, 140);
+    rTimer = setTimeout(function(){
+      drawBlueprint(); layoutTesti(); sweepReveals();
+      if (typeof measureBelt === 'function') measureBelt();
+      if (typeof collectArt === 'function') collectArt();
+    }, 140);
   });
 
   /* ---------- service card pointer glow ---------- */
@@ -1487,6 +1665,7 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
 
     // parcel
+    s += '<g class="plot">';
     var c = [iso(-.6,-.6,0), iso(3.6,-.6,0), iso(3.6,3.6,0), iso(-.6,3.6,0)];
     s += '<polygon points="' + pts(c) + '" fill="var(--surface)" stroke="var(--line-2)" stroke-width="1" stroke-dasharray="5 4"/>';
     for (var g = 0; g <= 3; g++){
@@ -1494,6 +1673,7 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
       s += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="var(--line)" stroke-width=".7"/>';
       s += '<line x1="' + d[0].toFixed(1) + '" y1="' + d[1].toFixed(1) + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '" stroke="var(--line)" stroke-width=".7"/>';
     }
+    s += '</g>';
 
     // place non-overlapping volumes on a 3x3 grid
     var occ = [[0,0,0],[0,0,0],[0,0,0]], vols = [];
@@ -1515,7 +1695,8 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
     vols.forEach(function(v, i){ if (v.h > vols[tallest].h) tallest = i; });
     vols.sort(function(a, b){ return a.depth - b.depth; });
 
-    vols.forEach(function(v){
+    vols.forEach(function(v, vi){
+      s += '<g class="vol" style="--vi:' + vi + '">';
       var hero = v === vols[tallest] || v.h === vols[tallest].h;
       var col = hero ? 'var(--accent)' : 'var(--ink)';
       var oTop = hero ? .52 : .17, oR = hero ? .34 : .11, oL = hero ? .2 : .06;
@@ -1537,6 +1718,7 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
         var l1 = iso(v.x + v.w, v.y, f), l2 = iso(v.x + v.w, v.y + v.d, f);
         s += '<line x1="' + l1[0].toFixed(1) + '" y1="' + l1[1].toFixed(1) + '" x2="' + l2[0].toFixed(1) + '" y2="' + l2[1].toFixed(1) + '" stroke="' + col + '" stroke-opacity=".3" stroke-width=".7"/>';
       }
+      s += '</g>';
     });
 
     // north arrow + scale bar
@@ -1630,9 +1812,31 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
       c.setAttribute('aria-hidden', visible ? 'false' : 'true');
     });
   }
-  $('#tPrev').addEventListener('click', function(){ page = (page - 1 + pages) % pages; applyTesti(); });
-  $('#tNext').addEventListener('click', function(){ page = (page + 1) % pages; applyTesti(); });
+  $('#tPrev').addEventListener('click', function(){ page = (page - 1 + pages) % pages; applyTesti(); hold(); });
+  $('#tNext').addEventListener('click', function(){ page = (page + 1) % pages; applyTesti(); hold(); });
   layoutTesti();
+
+  // auto-advance, paused on hover, on focus, and while the tab is hidden
+  var autoTimer = null, held = false;
+  function autoStep(){
+    if (held || document.hidden || pages < 2) return;
+    var r = track.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    page = (page + 1) % pages;
+    applyTesti();
+  }
+  function hold(){
+    held = true;
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(function(){ held = false; }, 12000);
+  }
+  if (!reduce){
+    setInterval(autoStep, 6500);
+    var testiSec = document.getElementById('testimonials');
+    testiSec.addEventListener('pointerenter', function(){ held = true; });
+    testiSec.addEventListener('pointerleave', function(){ held = false; });
+    testiSec.addEventListener('focusin', function(){ held = true; });
+  }
 
   /* ---------- magnetic buttons ---------- */
   if (finePointer && !reduce){
@@ -1644,6 +1848,96 @@ footer{position:relative;z-index:4;background:var(--bg-deep);border-top:1px soli
         el.style.transform = 'translate(' + (dx * 9).toFixed(2) + 'px,' + (dy * 7).toFixed(2) + 'px)';
       });
       el.addEventListener('pointerleave', function(){ el.style.transform = ''; });
+    });
+  }
+
+  /* ---------- scroll-reactive marquee belt ----------
+     Runs on its own clock so the belt keeps creeping when the page is
+     still, and speeds up / reverses with the scroll direction. */
+  var mTrack = $('#marqueeTrack'), mX = 0, mHalf = 0, mVel = 0, mLast = 0, mOn = false, mRaf = null;
+  function measureBelt(){ mHalf = mTrack.scrollWidth / 2; }
+  function beltTick(t){
+    var dt = mLast ? Math.min(t - mLast, 50) : 16;
+    mLast = t;
+    mVel *= 0.93;
+    if (Math.abs(mVel) < 0.0005) mVel = 0;
+    mX -= (0.05 + mVel) * dt;
+    if (mHalf > 0){
+      while (mX <= -mHalf) mX += mHalf;
+      while (mX > 0) mX -= mHalf;
+    }
+    mTrack.style.transform = 'translate3d(' + mX.toFixed(2) + 'px,0,0)';
+    mRaf = mOn ? requestAnimationFrame(beltTick) : null;
+  }
+  measureBelt();
+  var beltY = window.pageYOffset;
+  function beltPush(y){
+    var d = y - beltY;
+    beltY = y;
+    if (reduce) return;
+    mVel += d * 0.006;
+    mVel = Math.max(-1.4, Math.min(1.4, mVel));
+  }
+  if (!reduce){
+    var startBelt = function(on){
+      mOn = on;
+      if (on && mRaf === null){ mLast = 0; mRaf = requestAnimationFrame(beltTick); }
+      else if (!on && mRaf !== null){ cancelAnimationFrame(mRaf); mRaf = null; }
+    };
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(e){ startBelt(e[0].isIntersecting); }, { threshold:0 })
+        .observe($('.marquee'));
+    } else { startBelt(true); }
+  }
+
+  /* ---------- scroll-linked parallax ---------- */
+  var heroInner = $('.hero-inner');
+  var artNodes = [];
+  function collectArt(){ artNodes = $$('.proj-art svg'); }
+  collectArt();
+  function parallax(y){
+    if (reduce) return;
+    var vh = window.innerHeight;
+    if (heroInner){
+      var p = Math.min(y / vh, 1);
+      heroInner.style.transform = 'translate3d(0,' + (p * vh * 0.2).toFixed(1) + 'px,0)';
+      heroInner.style.opacity = String(Math.max(0, 1 - p * 1.25));
+    }
+    for (var i = 0; i < artNodes.length; i++){
+      var el = artNodes[i], r = el.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) continue;
+      var off = ((r.top + r.height / 2) - vh / 2) / vh;
+      el.style.transform = 'translate3d(0,' + (off * -16).toFixed(1) + 'px,0)';
+    }
+  }
+
+  /* ---------- cursor ring ---------- */
+  if (finePointer && !reduce){
+    var ring = $('#cursor'), rx = 0, ry = 0, tx = 0, ty = 0, ringOn = false;
+    window.addEventListener('pointermove', function(e){
+      tx = e.clientX; ty = e.clientY;
+      if (!ringOn){ ringOn = true; rx = tx; ry = ty; ring.classList.add('on'); }
+      ring.classList.toggle('hot', !!e.target.closest('a,button,input,select,textarea,.proj,.svc,.chip'));
+    }, { passive:true });
+    window.addEventListener('pointerleave', function(){ ring.classList.remove('on'); ringOn = false; });
+    (function ringTick(){
+      rx += (tx - rx) * 0.18;
+      ry += (ty - ry) * 0.18;
+      ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
+      requestAnimationFrame(ringTick);
+    })();
+  }
+
+  /* ---------- project card tilt ---------- */
+  if (finePointer && !reduce){
+    $$('.proj', grid).forEach(function(card){
+      card.addEventListener('pointermove', function(e){
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.style.transform =
+          'translateY(-6px) rotateX(' + ((0.5 - py) * 5).toFixed(2) + 'deg) rotateY(' + ((px - 0.5) * 7).toFixed(2) + 'deg)';
+      });
+      card.addEventListener('pointerleave', function(){ card.style.transform = ''; });
     });
   }
 
